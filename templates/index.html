@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANET Trust-AODV — Security Operations Dashboard</title>
+    <meta name="description" content="Interactive SOC dashboard for MANET Trust-Based Secure Routing simulation with real-time analytics.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="loader-wrapper">
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <div class="loader-ring"></div>
+            <p class="loader-text">Initializing Secure Network Dashboard</p>
+            <p class="loader-sub">Running Trust-AODV Simulation Engine...</p>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+        <div class="nav-brand">
+            <div class="brand-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#brandGrad)" stroke-width="2">
+                    <defs><linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-title">MANET Trust-AODV</span>
+                <span class="brand-subtitle">Security Operations Center</span>
+            </div>
+        </div>
+        <div class="nav-status">
+            <div class="status-pill active">
+                <span class="status-dot"></span>
+                <span>Simulation Complete</span>
+            </div>
+            <div class="nav-meta">
+                <span id="nav-nodes">50 Nodes</span>
+                <span class="nav-sep">•</span>
+                <span id="nav-rounds">100 Rounds</span>
+                <span class="nav-sep">•</span>
+                <span id="nav-time"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Content -->
+    <main class="dashboard">
+
+        <!-- ─── KPI Cards Row ─── -->
+        <section class="kpi-row">
+            <div class="kpi-card kpi-vanilla" id="kpi-vanilla-pdr">
+                <div class="kpi-header">
+                    <span class="kpi-label">Vanilla AODV PDR</span>
+                    <span class="kpi-badge badge-danger">No Trust</span>
+                </div>
+                <div class="kpi-value" id="val-vanilla-pdr">—</div>
+                <div class="kpi-footer">
+                    <span class="kpi-detail" id="det-vanilla-sent">— sent</span>
+                    <span class="kpi-detail" id="det-vanilla-drop">— dropped</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-bar-fill vanilla-fill" id="bar-vanilla"></div></div>
+            </div>
+
+            <div class="kpi-card kpi-trust" id="kpi-trust-pdr">
+                <div class="kpi-header">
+                    <span class="kpi-label">Trust-AODV PDR</span>
+                    <span class="kpi-badge badge-success">Trust Enabled</span>
+                </div>
+                <div class="kpi-value" id="val-trust-pdr">—</div>
+                <div class="kpi-footer">
+                    <span class="kpi-detail" id="det-trust-sent">— sent</span>
+                    <span class="kpi-detail" id="det-trust-drop">— dropped</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-bar-fill trust-fill" id="bar-trust"></div></div>
+            </div>
+
+            <div class="kpi-card kpi-improve">
+                <div class="kpi-header">
+                    <span class="kpi-label">PDR Improvement</span>
+                    <span class="kpi-badge badge-info">Δ Delta</span>
+                </div>
+                <div class="kpi-value accent-green" id="val-improvement">—</div>
+                <div class="kpi-footer">
+                    <span class="kpi-detail" id="det-target-status">—</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-bar-fill improve-fill" id="bar-improve"></div></div>
+            </div>
+
+            <div class="kpi-card kpi-threats">
+                <div class="kpi-header">
+                    <span class="kpi-label">Threats Detected</span>
+                    <span class="kpi-badge badge-warning">IDS Active</span>
+                </div>
+                <div class="kpi-value accent-red" id="val-threats">—</div>
+                <div class="kpi-footer">
+                    <span class="kpi-detail" id="det-blackholes">— Black Holes</span>
+                    <span class="kpi-detail" id="det-grayholes">— Gray Holes</span>
+                </div>
+                <div class="kpi-bar"><div class="kpi-bar-fill threat-fill" id="bar-threat"></div></div>
+            </div>
+        </section>
+
+        <!-- ─── Charts Row 1 ─── -->
+        <section class="charts-row">
+            <div class="chart-card wide">
+                <div class="chart-header">
+                    <h3>Packet Delivery Ratio Over Time</h3>
+                    <div class="chart-legend-inline">
+                        <span class="legend-dot" style="background:#ef4444"></span> Vanilla AODV
+                        <span class="legend-dot" style="background:#10b981;margin-left:16px"></span> Trust-AODV
+                        <span class="legend-dot" style="background:#f59e0b;margin-left:16px;border-radius:0;width:20px;height:2px"></span> Target 85%
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-pdr-time"></canvas>
+                </div>
+            </div>
+            <div class="chart-card narrow">
+                <div class="chart-header">
+                    <h3>PDR Comparison</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-pdr-bar"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Charts Row 2 ─── -->
+        <section class="charts-row">
+            <div class="chart-card wide">
+                <div class="chart-header">
+                    <h3>Trust Score Evolution</h3>
+                    <div class="chart-legend-inline">
+                        <span class="legend-dot" style="background:#10b981"></span> Normal
+                        <span class="legend-dot" style="background:#ef4444;margin-left:16px"></span> BlackHole
+                        <span class="legend-dot" style="background:#f59e0b;margin-left:16px"></span> GrayHole
+                    </div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-trust-evo"></canvas>
+                </div>
+            </div>
+            <div class="chart-card narrow">
+                <div class="chart-header">
+                    <h3>Throughput</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-throughput"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Network Topology + Node Table ─── -->
+        <section class="charts-row">
+            <div class="chart-card topology-card">
+                <div class="chart-header">
+                    <h3>Network Topology</h3>
+                    <div class="chart-legend-inline">
+                        <span class="legend-dot" style="background:#10b981"></span> Normal
+                        <span class="legend-dot" style="background:#ef4444;margin-left:12px"></span> BlackHole
+                        <span class="legend-dot" style="background:#f59e0b;margin-left:12px"></span> GrayHole
+                    </div>
+                </div>
+                <div class="chart-body topology-body">
+                    <canvas id="canvas-topology"></canvas>
+                </div>
+            </div>
+            <div class="chart-card table-card">
+                <div class="chart-header">
+                    <h3>Node Status Table</h3>
+                    <input type="text" id="node-search" placeholder="Search nodes..." class="search-input">
+                </div>
+                <div class="table-wrapper" id="node-table-wrapper">
+                    <table class="node-table" id="node-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Trust</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="node-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── IDS Alert Log ─── -->
+        <section class="alert-section">
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>🛡️ Intrusion Detection System — Alert Log</h3>
+                    <span class="alert-count" id="alert-count">0 alerts</span>
+                </div>
+                <div class="alert-log" id="alert-log"></div>
+            </div>
+        </section>
+
+        <!-- ─── Packet Drop Heatmap ─── -->
+        <section class="charts-row">
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <h3>Packet Drops Per Round — Vanilla vs Trust</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-drops"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <span>MANET Trust-Based Secure Routing Simulation</span>
+        <span>•</span>
+        <span>Watchdog + Trust Engine</span>
+        <span>•</span>
+        <span>Modified AODV Protocol</span>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
